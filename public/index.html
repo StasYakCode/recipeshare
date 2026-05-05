@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RecipeShare</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <div id="authModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <button id="closeModal" class="modal-close" type="button">✕</button>
+      <div class="modal-tabs">
+        <button class="tab-btn active" id="tabLogin" type="button">Вхід</button>
+        <button class="tab-btn" id="tabRegister" type="button">Реєстрація</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <h3>Вхід до акаунту</h3>
+        <label>Email<input id="loginEmail" type="email" placeholder="your@email.com" required /></label>
+        <label>Пароль<input id="loginPassword" type="password" placeholder="••••••••" required /></label>
+        <p id="loginError" class="auth-error"></p>
+        <button class="btn btn-full" type="submit">Увійти</button>
+      </form>
+      <form id="registerForm" class="auth-form" style="display:none;">
+        <h3>Створити акаунт</h3>
+        <label>Email<input id="registerEmail" type="email" placeholder="your@email.com" required /></label>
+        <label>Пароль<input id="registerPassword" type="password" placeholder="мін. 6 символів" required /></label>
+        <p id="registerError" class="auth-error"></p>
+        <button class="btn btn-full" type="submit">Зареєструватись</button>
+      </form>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <h1 class="logo">Recipe<span>Share</span></h1>
+      <nav class="nav">
+        <a class="nav-link" href="#my">Мої рецепти</a>
+        <a class="nav-link" href="#categories">Категорії</a>
+        <a class="nav-link" href="#comments">Відгуки</a>
+      </nav>
+      <div class="auth-controls">
+        <span id="userEmailDisplay" class="user-email" style="display:none;"></span>
+        <button id="openAuthBtn" class="btn btn-outline" type="button">Увійти</button>
+        <button id="logoutBtn" class="btn btn-outline" type="button" style="display:none;">Вийти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section id="my" class="section">
+      <div class="section-head">
+        <h2>Мої рецепти</h2>
+        <p>Створюй власні рецепти, переглядай їх та редагуй після створення.</p>
+      </div>
+      <div id="myRecipesAuthNotice" class="auth-notice">
+        <div class="auth-notice-inner">
+          <span class="auth-notice-icon">🔒</span>
+          <p>Щоб бачити список власних рецептів, необхідно
+            <button class="link-btn" id="noticeLoginBtn">увійти або зареєструватись</button>.
+          </p>
+        </div>
+      </div>
+      <div id="myRecipesContent" style="display:none;">
+        <button id="openRecipeForm" class="btn" type="button">Додати рецепт</button>
+        <form id="recipeForm" class="recipe-form" style="display:none;">
+          <div class="form-grid">
+            <label>Назва рецепту<input id="recipeTitle" type="text" placeholder="Наприклад: Сирники" /></label>
+            <label>Час приготування (хв)<input id="recipeTime" type="number" min="1" placeholder="Наприклад: 25" /></label>
+            <label class="full">Фото рецепту<input id="recipeImage" type="file" accept="image/*" /></label>
+            <label class="full">Інгредієнти<textarea id="recipeIngredients" rows="4" placeholder="Наприклад: Сир, яйце, борошно, цукор"></textarea></label>
+            <label class="full">Інструкція<textarea id="recipeInstruction" rows="5" placeholder="Опиши покрокове приготування"></textarea></label>
+          </div>
+          <button id="saveRecipeBtn" class="btn" type="submit">Зберегти рецепт</button>
+        </form>
+        <div id="recipesContainer" class="recipes-grid"></div>
+      </div>
+    </section>
+
+    <section id="categories" class="section">
+      <div class="section-head">
+        <h2>Категорії</h2>
+        <p>Обери тип страви, щоб швидко знайти потрібний рецепт.</p>
+      </div>
+      <div id="categoriesGrid" class="categories-grid">
+        <div class="cat-loading">Завантаження категорій…</div>
+      </div>
+    </section>
+
+    <section id="comments" class="section">
+      <div class="section-head">
+        <h2>Відгуки</h2>
+        <p>Тут відображаються відгуки користувачів про рецепти.</p>
+      </div>
+      <button id="toggleCommentsBtn" class="btn" type="button">Сховати відгуки</button>
+      <div id="commentsList" class="comments-list"></div>
+      <div class="section-head" style="margin-top:24px;"><p>Додати відгук</p></div>
+      <form id="commentForm" class="recipe-form">
+        <div class="form-grid">
+          <label>Ваше ім'я<input id="userName" type="text" placeholder="Наприклад: Стас" /></label>
+          <label>Ваш рейтинг<input id="userRating" type="text" placeholder="Наприклад: ⭐⭐⭐⭐⭐" /></label>
+          <label class="full">Ваш коментар<textarea id="userComment" rows="4" placeholder="Напишіть свій відгук"></textarea></label>
+        </div>
+        <button class="btn" type="submit">Додати коментар</button>
+      </form>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Корисні дописи</h2>
+        <p>Натисни на заголовок, щоб відкрити повний текст.</p>
+      </div>
+      <div id="postsContainer"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>Контакти</h4>
+        <p><strong>Адреса:</strong> м. Львів</p>
+        <p><strong>Телефон:</strong> +380 63 511 61 82</p>
+        <p><strong>Email:</strong> recipeshare@support.com</p>
+      </div>
+      <div>
+        <h4>Про платформу</h4>
+        <p>RecipeShare — сервіс для створення та обміну рецептами.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
