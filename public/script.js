@@ -21,12 +21,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-// ── Адреса серверної частини ──────────────────────────────────────────────────
-// При локальній розробці — http://localhost:5000
-// Після розгортання на Render — замінити на https://<your-app>.onrender.com
-const API_BASE = "http://localhost:5000";
+const API_BASE = "https://recipeshare-pp0g.onrender.com";
 
-// ── Допоміжна функція: запит до API з токеном ─────────────────────────────────
 async function apiFetch(path, options = {}) {
   const user = auth.currentUser;
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
@@ -41,7 +37,6 @@ async function apiFetch(path, options = {}) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  // ── DOM-елементи ─────────────────────────────────────────────────────────────
   const recipesContainer    = document.getElementById("recipesContainer");
   const commentsList        = document.getElementById("commentsList");
   const postsContainer      = document.getElementById("postsContainer");
@@ -76,7 +71,6 @@ document.addEventListener("DOMContentLoaded", function () {
   // editId зберігає Firestore-id рецепту під час редагування (або null)
   let editId = null;
 
-  // Статичні дописи (не змінюються)
   const posts = [
     { title: "Як приготувати ідеальні сирники",  text: "Для ніжних сирників не додавай занадто багато борошна та використовуй свіжий сир." },
     { title: "Секрет смачної пасти",             text: "Не переварюй пасту та додавай трохи води після варіння в соус для кращої текстури." },
@@ -258,9 +252,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // ── Рецепти: збереження (POST або PUT) ──────────────────────────────────────
-  // HTTP POST /api/recipes — зберігає новий рецепт (Варіант 25, п.4)
-  // HTTP PUT  /api/recipes/:id — оновлює існуючий рецепт
   recipeForm.addEventListener("submit", async function (e) {
     e.preventDefault();
     const titleValue       = recipeTitle.value.trim();
@@ -282,13 +273,11 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       let data;
       if (editId) {
-        // Оновлення існуючого рецепту
         data = await apiFetch(`/api/recipes/${editId}`, {
           method: "PUT",
           body: JSON.stringify(body)
         });
       } else {
-        // Збереження нового рецепту через HTTP POST
         data = await apiFetch("/api/recipes", {
           method: "POST",
           body: JSON.stringify(body)
@@ -296,7 +285,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       if (data.message) {
-        // Перезавантаження списку рецептів після збереження
         recipeForm.reset();
         recipeForm.style.display = "none";
         openRecipeForm.textContent = "Додати рецепт";
@@ -309,7 +297,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // ── Коментарі: GET з сервера ──────────────────────────────────────────────────
   async function loadCommentsFromServer() {
     try {
       const data = await apiFetch("/api/comments");
@@ -318,7 +305,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     } catch (err) {
       console.error("Помилка завантаження коментарів:", err);
-      // Якщо сервер недоступний, просто залишаємо порожній список
     }
   }
 
@@ -370,7 +356,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // ── Показати/сховати відгуки ──────────────────────────────────────────────────
   toggleCommentsBtn.addEventListener("click", function () {
     if (commentsList.style.display === "none") {
       commentsList.style.display = "block";
@@ -381,7 +366,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // ── Категорії: GET з сервера ──────────────────────────────────────────────────
   async function loadCategoriesFromServer() {
     try {
       const data = await apiFetch("/api/categories");
@@ -441,7 +425,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // ── Дописи: рендер ────────────────────────────────────────────────────────────
   function renderPosts() {
     postsContainer.innerHTML = "";
     posts.forEach((post) => {
@@ -462,7 +445,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // ── Наведення на навігаційні посилання ───────────────────────────────────────
   const navLabels = [
     ["Мої рецепти",  "Тут усі рецепти"],
     ["Категорії",    "Список категорій"],
@@ -473,7 +455,6 @@ document.addEventListener("DOMContentLoaded", function () {
     link.addEventListener("mouseout",  () => { link.textContent = navLabels[i][0]; });
   });
 
-  // ── Початкова ініціалізація ───────────────────────────────────────────────────
   renderPosts();
   loadCategoriesFromServer();
   loadCommentsFromServer();
