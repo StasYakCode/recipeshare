@@ -2,8 +2,6 @@ const express = require("express");
 const cors = require("cors");
 const admin = require("firebase-admin");
 
-// ── Firebase Admin SDK ────────────────────────────────────────────────────────
-// Завантаження сервісного ключа (serviceAccountKey.json має бути в корені проекту)
 const serviceAccount = require("./serviceAccountKey.json");
 
 admin.initializeApp({
@@ -12,23 +10,21 @@ admin.initializeApp({
 
 const db = admin.firestore();
 
-// ── Express ───────────────────────────────────────────────────────────────────
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+app.use(cors({
+  origin: "https://recipesharemy.netlify.app"
+}));
+
 app.use(express.json());
 
-// ── Хостинг статичних файлів (Завдання 1) ────────────────────────────────────
-// Всі файли з папки public доступні за HTTP-запитами
 app.use(express.static("public"));
 
-// ── Тестовий маршрут ─────────────────────────────────────────────────────────
 app.get("/api/message", (req, res) => {
   res.json({ message: "Hello from the RecipeShare backend!" });
 });
 
-// ── Middleware: верифікація Firebase токена ───────────────────────────────────
 const verifyToken = async (req, res, next) => {
   const token = req.headers.authorization?.split("Bearer ")[1];
   if (!token) {
@@ -43,27 +39,14 @@ const verifyToken = async (req, res, next) => {
   }
 };
 
-// ── Захищений маршрут (Завдання 3) ───────────────────────────────────────────
 app.get("/api/protected", verifyToken, (req, res) => {
   res.json({ message: "You have accessed a protected route!", user: req.user });
 });
 
-// ═════════════════════════════════════════════════════════════════════════════
-// ВАРІАНТ 25: Платформа для створення та обміну рецептами
-// ═════════════════════════════════════════════════════════════════════════════
-
-/**
- * GET /api/recipes
- * Повертає список створених користувачем рецептів,
- * відсортованих за часом приготування (від меншого до більшого).
- * 
- * Query-параметр: ?uid=<userId>  — щоб фільтрувати рецепти конкретного користувача
- */
 app.get("/api/recipes", verifyToken, async (req, res) => {
   try {
     const uid = req.user.uid;
 
-    // Отримуємо лише рецепти поточного користувача
     const snapshot = await db
       .collection("recipes")
       .where("uid", "==", uid)
@@ -73,8 +56,6 @@ app.get("/api/recipes", verifyToken, async (req, res) => {
     snapshot.forEach((doc) => {
       recipes.push({ id: doc.id, ...doc.data() });
     });
-
-    // Сортування за часом приготування (від меншого до більшого) — Варіант 25, п.3
     recipes.sort((a, b) => Number(a.time) - Number(b.time));
 
     res.json({ recipes });
@@ -84,17 +65,10 @@ app.get("/api/recipes", verifyToken, async (req, res) => {
   }
 });
 
-/**
- * POST /api/recipes
- * Зберігає новий рецепт у базі даних.
- * Валідація: усі поля обов'язкові, time — додатне число.
- * Автоматично додає uid та createdAt.
- */
 app.post("/api/recipes", verifyToken, async (req, res) => {
   try {
     const { title, time, ingredients, instruction, image } = req.body;
 
-    // Валідація обов'язкових полів
     if (!title || !time || !ingredients || !instruction) {
       return res.status(400).json({ message: "Усі поля рецепта є обов'язковими." });
     }
@@ -127,10 +101,6 @@ app.post("/api/recipes", verifyToken, async (req, res) => {
   }
 });
 
-/**
- * PUT /api/recipes/:id
- * Оновлення існуючого рецепту (тільки власником).
- */
 app.put("/api/recipes/:id", verifyToken, async (req, res) => {
   try {
     const { id } = req.params;
@@ -173,11 +143,7 @@ app.put("/api/recipes/:id", verifyToken, async (req, res) => {
   }
 });
 
-// ── Маршрути для коментарів ────────────────────────────────────────────────
-/**
- * GET /api/comments
- * Повертає всі коментарі.
- */
+
 app.get("/api/comments", async (req, res) => {
   try {
     const snapshot = await db
@@ -197,10 +163,6 @@ app.get("/api/comments", async (req, res) => {
   }
 });
 
-/**
- * POST /api/comments
- * Зберігає новий коментар у базі даних.
- */
 app.post("/api/comments", async (req, res) => {
   try {
     const { name, rating, text } = req.body;
@@ -229,11 +191,7 @@ app.post("/api/comments", async (req, res) => {
   }
 });
 
-// ── Маршрути для категорій ────────────────────────────────────────────────
-/**
- * GET /api/categories
- * Повертає всі категорії.
- */
+
 app.get("/api/categories", async (req, res) => {
   try {
     const snapshot = await db.collection("categories").get();
@@ -248,7 +206,6 @@ app.get("/api/categories", async (req, res) => {
   }
 });
 
-// ── Запуск сервера ─────────────────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
